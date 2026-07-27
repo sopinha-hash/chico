@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Duelo de Categorias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #12162A;
+    --surface: #1B2140;
+    --surface-2: #232A4E;
+    --line: #343C6B;
+    --amber: #E7A33E;
+    --teal: #4FB8A6;
+    --text: #F3F0E7;
+    --muted: #8B90AC;
+    --miss: #D2574A;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0; padding:0; height:100%;}
+  body{
+    background: radial-gradient(circle at 50% 0%, #1a2044 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding: 28px 16px 60px;
+  }
+  .wrap{ width:100%; max-width: 480px; }
+  h1,h2,h3{ font-family:'Space Grotesk', sans-serif; margin:0; }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 6px;
+    display:block;
+  }
+  .title{ font-size: 28px; font-weight:700; letter-spacing: -0.01em; }
+  .subtitle{ color: var(--muted); font-size: 14px; margin-top: 8px; line-height:1.5; }
+
+  .card{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px;
+    margin-top: 22px;
+  }
+
+  label{ font-size: 12px; color: var(--muted); font-family:'JetBrains Mono', monospace; letter-spacing:0.04em; display:block; margin-bottom:6px; text-transform: uppercase;}
+  input[type=text]{
+    width:100%;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 13px 14px;
+    font-size: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    outline: none;
+    transition: border-color .15s ease;
+  }
+  input[type=text]:focus{ border-color: var(--amber); }
+  input[type=text]::placeholder{ color: #555c88; }
+
+  .field{ margin-bottom: 14px; }
+  .code-input{ text-transform: uppercase; letter-spacing: 0.3em; text-align:center; font-size:22px; font-weight:700; }
+
+  button{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size: 15px;
+    border-radius: 10px;
+    border: none;
+    padding: 14px 18px;
+    cursor:pointer;
+    width:100%;
+    transition: transform .1s ease, opacity .15s ease;
+  }
+  button:active{ transform: scale(0.98); }
+  button:disabled{ opacity:0.4; cursor:not-allowed; }
+  .btn-primary{ background: var(--amber); color: #1a1200; }
+  .btn-secondary{ background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn-ghost{ background: transparent; color: var(--muted); border: none; font-size:13px; padding: 8px; width:auto; }
+
+  .row{ display:flex; gap:10px; }
+  .row > *{ flex:1; }
+
+  .divider{ display:flex; align-items:center; gap:12px; margin: 18px 0; color: var(--muted); font-size:12px; font-family:'JetBrains Mono', monospace;}
+  .divider::before, .divider::after{ content:''; flex:1; height:1px; background: var(--line); }
+
+  .error-box{
+    background: rgba(210,87,74,0.12);
+    border: 1px solid rgba(210,87,74,0.4);
+    color: #f0a89e;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+
+  .word-row{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .word-num{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    width: 20px;
+    flex-shrink:0;
+  }
+
+  /* --- Signal dial: signature element --- */
+  .dial-block{ margin-bottom: 18px; }
+  .dial-header{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+  .dial-label{ font-family:'JetBrains Mono', monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color: var(--muted); }
+  .dial-count{ font-family:'JetBrains Mono', monospace; font-size:13px; color: var(--text); }
+  .dial{ display:flex; gap:6px; }
+  .dial-slot{
+    flex:1;
+    height: 34px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    position:relative;
+    overflow:hidden;
+  }
+  .dial-slot.filled{
+    background: linear-gradient(180deg, var(--amber), #c9852a);
+    border-color: var(--amber);
+  }
+  .dial-slot.filled::after{
+    content:'';
+    position:absolute; inset:0;
+    background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,0.35) 50%, transparent 100%);
+    animation: sheen 1.8s ease-in-out;
+  }
+  @keyframes sheen{ from{ transform: translateX(-100%);} to{ transform: translateX(100%);} }
+
+  .turn-banner{
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    padding: 12px; margin-top:20px; margin-bottom: 4px;
+    border-radius: 12px;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size: 14px;
+  }
+  .turn-banner.mine{ background: rgba(231,163,62,0.14); color: var(--amber); border:1px solid rgba(231,163,62,0.35);}
+  .turn-banner.theirs{ background: rgba(139,144,172,0.1); color: var(--muted); border:1px solid var(--line);}
+  .pulse{ width:8px; height:8px; border-radius:50%; background: currentColor; animation: pulse 1.4s infinite; }
+  @keyframes pulse{ 0%,100%{ opacity:1;} 50%{ opacity:0.25; } }
+
+  .log{ margin-top: 18px; }
+  .log-item{
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .log-item:last-child{ border-bottom:none; }
+  .log-words{ font-family:'JetBrains Mono', monospace; color: var(--text); }
+  .log-badge{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: var(--surface-2);
+    color: var(--teal);
+    white-space:nowrap;
+    margin-left: 10px;
+  }
+
+  .center-col{ text-align:center; }
+  .room-code-display{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 34px;
+    font-weight:700;
+    letter-spacing: 0.25em;
+    color: var(--amber);
+    margin: 6px 0 2px;
+  }
+  .copy-hint{ font-size:12px; color:var(--muted); }
+
+  .status-pill{
+    display:inline-block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--surface-2);
+    color: var(--teal);
+    border: 1px solid var(--line);
+  }
+
+  .winner-banner{
+    text-align:center;
+    padding: 26px 20px;
+    background: linear-gradient(160deg, rgba(231,163,62,0.18), rgba(79,184,166,0.08));
+    border: 1px solid rgba(231,163,62,0.4);
+    border-radius: 16px;
+    margin-top: 20px;
+  }
+  .winner-banner .title{ font-size: 24px; margin-top:6px; }
+
+  .reveal-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .reveal-col{ background: var(--surface-2); border-radius: 12px; padding: 14px; }
+  .reveal-col h3{ font-size: 13px; color: var(--muted); font-family:'JetBrains Mono', monospace; text-transform:uppercase; margin-bottom:10px; }
+  .reveal-word{ font-family:'JetBrains Mono', monospace; font-size:14px; padding: 4px 0; }
+
+  .hidden{ display:none !important; }
+
+  .top-bar{ display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px; }
+  .leave-link{ font-size:12px; color:var(--muted); font-family:'JetBrains Mono', monospace; cursor:pointer; text-decoration:underline; }
+
+  .footnote{ text-align:center; color: var(--muted); font-size: 11px; margin-top: 22px; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+(function(){
+  const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const app = document.getElementById('app');
+
+  let state = {
+    screen: 'home', // home | join | setup | waiting | playing | finished
+    roomCode: null,
+    myPlayerNum: null, // 1 or 2
+    myName: '',
+    room: null,
+    error: null,
+    guessInputs: [],
+  };
+
+  let pollTimer = null;
+
+  function genCode(){
+    let c = '';
+    for(let i=0;i<4;i++) c += CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)];
+    return c;
+  }
+
+  function norm(w){ return (w||'').trim().toLowerCase(); }
+
+  function roomKey(code){ return 'duel_room_' + code; }
+
+  async function saveRoom(room){
+    room.updatedAt = Date.now();
+    await window.storage.set(roomKey(room.code), JSON.stringify(room), true);
+    state.room = room;
+  }
+
+  async function loadRoom(code){
+    try{
+      const res = await window.storage.get(roomKey(code), true);
+      if(!res) return null;
+      return JSON.parse(res.value);
+    }catch(e){
+      return null;
+    }
+  }
+
+  function otherNum(n){ return n === 1 ? 2 : 1; }
+
+  function matchesFor(room, playerNum){
+    // how many of playerNum's guessed words match the OTHER player's secret
+    const me = room.players[playerNum];
+    const opp = room.players[otherNum(playerNum)];
+    if(!me || !opp || !opp.secret) return 0;
+    const secretSet = new Set(opp.secret);
+    const guessedSet = new Set(me.guessed || []);
+    let count = 0;
+    secretSet.forEach(w => { if(guessedSet.has(w)) count++; });
+    return count;
+  }
+
+  function startPolling(){
+    stopPolling();
+    pollTimer = setInterval(async () => {
+      if(!state.roomCode) return;
+      const fresh = await loadRoom(state.roomCode);
+      if(fresh){
+        state.room = fresh;
+        render();
+      }
+    }, 1600);
+  }
+  function stopPolling(){ if(pollTimer){ clearInterval(pollTimer); pollTimer = null; } }
+
+  // ---------- Screens ----------
+
+  function renderHome(){
+    app.innerHTML = `
+      <span class="eyebrow">Sala online &middot; 2 jogadores</span>
+      <h1 class="title">Duelo de Categorias</h1>
+      <p class="subtitle">Cada um cria uma categoria secreta com 5 palavras. Vocês tentam adivinhar as palavras um do outro — e a cada acerto, precisam de menos tentativas. Quem completar as 5 primeiro, vence.</p>
+
+      <div class="card">
+        <div class="field">
+          <label>Seu nome</label>
+          <input type="text" id="nameInput" placeholder="Como te chamam?" maxlength="18" value="${escapeAttr(state.myName)}">
+        </div>
+        <button class="btn-primary" id="createBtn">Criar sala nova</button>
+        <div class="divider">ou entre com um código</div>
+        <div class="row">
+          <input type="text" id="codeInput" class="code-input" placeholder="CÓDIGO" maxlength="4">
+        </div>
+        <div style="height:10px;"></div>
+        <button class="btn-secondary" id="joinBtn">Entrar na sala</button>
+        ${state.error ? `<div class="error-box">${state.error}</div>` : ''}
+      </div>
+      <p class="footnote">Mande o código da sala pro seu amigo pra ele entrar. Cada um joga no próprio celular.</p>
+    `;
+
+    document.getElementById('nameInput').oninput = (e) => state.myName = e.target.value;
+    document.getElementById('createBtn').onclick = onCreateRoom;
+    document.getElementById('joinBtn').onclick = onJoinRoom;
+    document.getElementById('codeInput').oninput = (e) => e.target.value = e.target.value.toUpperCase();
+  }
+
+  async function onCreateRoom(){
+    state.error = null;
+    if(!state.myName.trim()){ state.error = 'Digite seu nome primeiro.'; render(); return; }
+    const code = genCode();
+    const room = {
+      code,
+      players: {
+        1: { name: state.myName.trim(), category: '', secret: [], guessed: [], ready: false },
+        2: null
+      },
+      turn: 1,
+      status: 'setup',
+      winner: null,
+      log: []
+    };
+    await saveRoom(room);
+    state.roomCode = code;
+    state.myPlayerNum = 1;
+    state.screen = 'setup';
+    startPolling();
+    render();
+  }
+
+  async function onJoinRoom(){
+    state.error = null;
+    if(!state.myName.trim()){ state.error = 'Digite seu nome primeiro.'; render(); return; }
+    const codeEl = document.getElementById('codeInput');
+    const code = codeEl.value.trim().toUpperCase();
+    if(code.length !== 4){ state.error = 'Código inválido — são 4 letras/números.'; render(); return; }
+    const room = await loadRoom(code);
+    if(!room){ state.error = 'Sala não encontrada. Confira o código.'; render(); return; }
+    if(room.players[2]){
+      // Room full — maybe it's me reconnecting
+      state.error = 'Essa sala já tem dois jogadores.';
+      render();
+      return;
+    }
+    room.players[2] = { name: state.myName.trim(), category: '', secret: [], guessed: [], ready: false };
+    await saveRoom(room);
+    state.roomCode = code;
+    state.myPlayerNum = 2;
+    state.screen = 'setup';
+    startPolling();
+    render();
+  }
+
+  function renderSetup(){
+    const room = state.room;
+    const me = room.players[state.myPlayerNum];
+    const opp = room.players[otherNum(state.myPlayerNum)];
+
+    if(me.ready){
+      // waiting for opponent
+      app.innerHTML = `
+        <div class="top-bar">
+          <span class="status-pill">Sala ${room.code}</span>
+          <span class="leave-link" id="leaveLink">sair</span>
+        </div>
+        <div class="card center-col">
+          <span class="eyebrow">Aguardando</span>
+          <h2 class="title">${opp ? escapeHtml(opp.name) : 'Seu amigo'} está criando a categoria...</h2>
+          <p class="subtitle">Sua categoria "<strong>${escapeHtml(me.category)}</strong>" já está pronta. Assim que ${opp ? escapeHtml(opp.name) : 'ele(a)'} terminar, o duelo começa.</p>
+          <div class="pulse" style="color:var(--amber); margin: 16px auto 0; width:10px; height:10px;"></div>
+        </div>
+      `;
+      document.getElementById('leaveLink').onclick = leaveRoom;
+      return;
+    }
+
+    if(!state.guessInputs.length) state.guessInputs = ['','','','',''];
+
+    app.innerHTML = `
+      <div class="top-bar">
+        <span class="status-pill">Sala ${room.code}</span>
+        <span class="leave-link" id="leaveLink">sair</span>
+      </div>
+      <span class="eyebrow">Sua categoria secreta</span>
+      <h1 class="title">Escolha o tema e 5 palavras</h1>
+      <p class="subtitle">${opp ? escapeHtml(opp.name) : 'Seu amigo'} vai tentar adivinhar essas palavras. Nem ele(a) vê o que você digitar aqui.</p>
+
+      <div class="card">
+        <div class="field">
+          <label>Categoria</label>
+          <input type="text" id="catInput" placeholder="ex: inverno, item de cozinha..." value="${escapeAttr(me.category)}">
+        </div>
+        ${[0,1,2,3,4].map(i => `
+          <div class="word-row">
+            <span class="word-num">${i+1}</span>
+            <input type="text" class="wordInput" data-i="${i}" placeholder="palavra ${i+1}" value="${escapeAttr(state.guessInputs[i])}">
+          </div>
+        `).join('')}
+        <div style="height:6px;"></div>
+        <button class="btn-primary" id="readyBtn">Pronto, travar categoria</button>
+        ${state.error ? `<div class="error-box">${state.error}</div>` : ''}
+      </div>
+    `;
+
+    document.getElementById('leaveLink').onclick = leaveRoom;
+    document.getElementById('catInput').oninput = (e) => { me.category = e.target.value; };
+    document.querySelectorAll('.wordInput').forEach(el => {
+      el.oninput = (e) => { state.guessInputs[Number(e.target.dataset.i)] = e.target.value; };
+    });
+    document.getElementById('readyBtn').onclick = () => onLockCategory(me);
+  }
+
+  async function onLockCategory(me){
+    state.error = null;
+    const cat = (document.getElementById('catInput').value || '').trim();
+    const words = state.guessInputs.map(norm).filter(Boolean);
+    if(!cat){ state.error = 'Dê um nome pra sua categoria.'; render(); return; }
+    if(words.length !== 5){ state.error = 'Preencha as 5 palavras.'; render(); return; }
+    if(new Set(words).size !== 5){ state.error = 'As 5 palavras precisam ser diferentes entre si.'; render(); return; }
+
+    const fresh = await loadRoom(state.roomCode) || state.room;
+    const meFresh = fresh.players[state.myPlayerNum];
+    meFresh.category = cat;
+    meFresh.secret = words;
+    meFresh.ready = true;
+
+    const opp = fresh.players[otherNum(state.myPlayerNum)];
+    if(opp && opp.ready){
+      fresh.status = 'playing';
+      fresh.turn = 1;
+    }
+    await saveRoom(fresh);
+    render();
+  }
+
+  function renderPlaying(){
+    const room = state.room;
+    const myNum = state.myPlayerNum;
+    const oppNum = otherNum(myNum);
+    const me = room.players[myNum];
+    const opp = room.players[oppNum];
+    const myMatches = matchesFor(room, myNum);
+    const oppMatches = matchesFor(room, oppNum);
+    const isMyTurn = room.turn === myNum;
+    const remaining = 5 - myMatches;
+
+    if(!state.guessInputs.length || state.guessInputs.length !== remaining){
+      state.guessInputs = new Array(remaining).fill('');
+    }
+
+    const logHtml = (room.log || []).slice().reverse().map(entry => {
+      const who = room.players[entry.player].name;
+      return `<div class="log-item">
+        <span class="log-words">${escapeHtml(who)}: ${entry.words.map(escapeHtml).join(', ')}</span>
+        <span class="log-badge">${entry.matches} novo${entry.matches===1?'':'s'}</span>
+      </div>`;
+    }).join('');
+
+    app.innerHTML = `
+      <div class="top-bar">
+        <span class="status-pill">Sala ${room.code}</span>
+        <span class="leave-link" id="leaveLink">sair</span>
+      </div>
+      <span class="eyebrow">Duelo em andamento</span>
+      <h1 class="title">Categoria de ${escapeHtml(opp.name)}: <span style="color:var(--amber)">${escapeHtml(opp.category)}</span></h1>
+
+      <div class="card">
+        <div class="dial-block">
+          <div class="dial-header">
+            <span class="dial-label">Você (vs. ${escapeHtml(opp.category)})</span>
+            <span class="dial-count">${myMatches}/5</span>
+          </div>
+          <div class="dial">${dialSlots(myMatches)}</div>
+        </div>
+        <div class="dial-block" style="margin-bottom:0;">
+          <div class="dial-header">
+            <span class="dial-label">${escapeHtml(opp.name)} (vs. ${escapeHtml(me.category)})</span>
+            <span class="dial-count">${oppMatches}/5</span>
+          </div>
+          <div class="dial">${dialSlots(oppMatches)}</div>
+        </div>
+      </div>
+
+      <div class="turn-banner ${isMyTurn ? 'mine' : 'theirs'}">
+        <span class="pulse"></span>
+        ${isMyTurn ? `Sua vez — chute ${remaining} palavra${remaining===1?'':'s'}` : `Vez de ${escapeHtml(opp.name)}...`}
+      </div>
+
+      ${isMyTurn ? `
+      <div class="card">
+        <label style="margin-bottom:10px;">Categoria: ${escapeHtml(opp.category)}</label>
+        ${state.guessInputs.map((v,i) => `
+          <div class="word-row">
+            <span class="word-num">${i+1}</span>
+            <input type="text" class="guessInput" data-i="${i}" placeholder="palpite ${i+1}" value="${escapeAttr(v)}">
+          </div>
+        `).join('')}
+        <div style="height:6px;"></div>
+        <button class="btn-primary" id="submitGuessBtn">Enviar palpites</button>
+        ${state.error ? `<div class="error-box">${state.error}</div>` : ''}
+      </div>
+      ` : ''}
+
+      ${logHtml ? `<div class="card"><h3 style="font-size:13px; color:var(--muted); font-family:'JetBrains Mono', monospace; text-transform:uppercase; margin-bottom:4px;">Histórico</h3><div class="log">${logHtml}</div></div>` : ''}
+    `;
+
+    document.getElementById('leaveLink').onclick = leaveRoom;
+    if(isMyTurn){
+      document.querySelectorAll('.guessInput').forEach(el => {
+        el.oninput = (e) => { state.guessInputs[Number(e.target.dataset.i)] = e.target.value; };
+      });
+      document.getElementById('submitGuessBtn').onclick = onSubmitGuess;
+    }
+  }
+
+  function dialSlots(n){
+    let html = '';
+    for(let i=0;i<5;i++){
+      html += `<div class="dial-slot ${i < n ? 'filled' : ''}"></div>`;
+    }
+    return html;
+  }
+
+  async function onSubmitGuess(){
+    state.error = null;
+    const words = state.guessInputs.map(norm).filter(Boolean);
+    if(words.length !== state.guessInputs.length){
+      state.error = 'Preencha todos os campos de palpite.';
+      render();
+      return;
+    }
+
+    const fresh = await loadRoom(state.roomCode) || state.room;
+    const myNum = state.myPlayerNum;
+    const oppNum = otherNum(myNum);
+    const me = fresh.players[myNum];
+    const opp = fresh.players[oppNum];
+
+    const beforeMatches = matchesFor(fresh, myNum);
+    me.guessed = Array.from(new Set([...(me.guessed||[]), ...words]));
+    const afterMatches = matchesFor(fresh, myNum);
+    const newMatches = afterMatches - beforeMatches;
+
+    fresh.log = fresh.log || [];
+    fresh.log.push({ player: myNum, words, matches: newMatches });
+
+    if(afterMatches >= 5){
+      fresh.status = 'finished';
+      fresh.winner = myNum;
+    } else {
+      fresh.turn = oppNum;
+    }
+
+    state.guessInputs = [];
+    await saveRoom(fresh);
+    render();
+  }
+
+  function renderFinished(){
+    const room = state.room;
+    const myNum = state.myPlayerNum;
+    const iWon = room.winner === myNum;
+    const winnerName = room.players[room.winner].name;
+    const p1 = room.players[1], p2 = room.players[2];
+
+    app.innerHTML = `
+      <div class="top-bar">
+        <span class="status-pill">Sala ${room.code}</span>
+        <span class="leave-link" id="leaveLink">sair</span>
+      </div>
+      <div class="winner-banner">
+        <span class="eyebrow">${iWon ? 'Você venceu' : 'Fim de jogo'}</span>
+        <h2 class="title">🏆 ${escapeHtml(winnerName)} decifrou tudo primeiro!</h2>
+      </div>
+      <div class="reveal-grid">
+        <div class="reveal-col">
+          <h3>${escapeHtml(p1.name)} &middot; ${escapeHtml(p1.category)}</h3>
+          ${p1.secret.map(w => `<div class="reveal-word">${escapeHtml(w)}</div>`).join('')}
+        </div>
+        <div class="reveal-col">
+          <h3>${escapeHtml(p2.name)} &middot; ${escapeHtml(p2.category)}</h3>
+          ${p2.secret.map(w => `<div class="reveal-word">${escapeHtml(w)}</div>`).join('')}
+        </div>
+      </div>
+      <button class="btn-secondary" id="newGameBtn" style="margin-top:18px;">Jogar de novo</button>
+    `;
+    document.getElementById('leaveLink').onclick = leaveRoom;
+    document.getElementById('newGameBtn').onclick = leaveRoom;
+  }
+
+  function leaveRoom(){
+    stopPolling();
+    state.screen = 'home';
+    state.roomCode = null;
+    state.myPlayerNum = null;
+    state.room = null;
+    state.error = null;
+    state.guessInputs = [];
+    render();
+  }
+
+  function escapeHtml(s){
+    return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function escapeAttr(s){ return escapeHtml(s); }
+
+  function render(){
+    const room = state.room;
+    if(state.screen === 'home' || !room){
+      renderHome();
+      return;
+    }
+    if(room.status === 'setup'){
+      renderSetup();
+    } else if(room.status === 'playing'){
+      renderPlaying();
+    } else if(room.status === 'finished'){
+      renderFinished();
+    }
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
